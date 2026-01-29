@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quick EBill - Dashboard</title>
+  <link rel="stylesheet" href="index.css"/>
+</head>
+
+<body onload="initDashboard()">
+
+<header class="topHeader">
+  <div class="brand">Quick EBill</div>
+
+  <nav class="menu">
+    <a href="#" onclick="showSection('homeSec')">Home</a>
+    <a href="#" onclick="showSection('payBillSec')">Pay Bill</a>
+    <a href="#" onclick="showSection('complaintSec')">Register Complaint</a>
+    <a href="#" onclick="showSection('statusSec')">Complaint Status</a>
+  </nav>
+
+  <div class="rightBox">
+    <span id="welcomeText">Welcome</span>
+    <button class="logoutBtn" onclick="logout()">LOGOUT</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div class="card" id="homeSec">
+    <h1>Home</h1>
+    <p>Welcome to Electricity Bill Management System </p>
+    <p>Pay your electricity bill online without any hassle</p>
+
+    <h2>Features</h2>
+    <ol>
+      <li>View and pay electricity bills online</li>
+      <li>Register and track complaints</li>
+      <li>Secure payment gateway integration</li>
+      <li>Easy registration and login process</li>
+    </ol>
+  </div>
+
+  <!-- PAY BILL LIST -->
+  <div class="card" id="payBillSec" style="display:none;">
+    <div class="blueTitle">View Bill & Pay</div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Consumer Number</th>
+          <th>Select</th>
+          <th>Due Amount (₹)</th>
+          <th>Payable (₹)</th>
+        </tr>
+      </thead>
+      <tbody id="billTableBody"></tbody>
+    </table>
+
+    <div class="totalBox">
+      Total Amount Payable : ₹ <span id="totalPayable">0</span>
+    </div>
+
+    <div style="text-align:center; margin-top:14px;">
+      <button class="primary" onclick="proceedToPay()">Proceed to Pay</button>
+      <p id="billMsg"></p>
+    </div>
+  </div>
+
+  <!-- PAYMENT DETAILS -->
+  <div class="card" id="paymentSec" style="display:none;">
+    <div class="blueTitle">Bill payment</div>
+
+    <div class="payDetails">
+      <div class="payRow">
+        <span>Bill Amount</span>
+        <span>₹ <span id="billAmountText">0</span></span>
+      </div>
+
+      <div class="payRow">
+        <span>Total Payable Amount</span>
+        <span>₹ <span id="totalAmountText">0</span></span>
+      </div>
+
+      <div class="payRow">
+        <span>PG Charge</span>
+        <span>As Applicable</span>
+      </div>
+    </div>
+
+    <div class="smallTableWrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Consumer Number</th>
+            <th>Bill Number</th>
+            <th>Payable Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="payConsumer"></td>
+            <td id="payBillNo"></td>
+            <td>₹ <span id="payAmount"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top:10px; font-weight:600;">Kindly select your mode of payment</p>
+
+    <div style="display:flex; gap:18px; margin-top:10px;">
+      <label><input type="radio" name="mode" value="Credit Card" checked> Credit Card</label>
+      <label><input type="radio" name="mode" value="Debit Card"> Debit Card</label>
+    </div>
+
+    <div class="btns" style="margin-top:14px;">
+      <button class="primary" onclick="goToCard()">Pay now</button>
+      <button class="gray" onclick="showSection('payBillSec')">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- CARD PAYMENT -->
+  <div class="card" id="cardSec" style="display:none;">
+    <div class="blueTitle">Payment Screen</div>
+
+    <div class="grid">
+      <div>
+        <label>Card Number (16 digits)</label>
+        <input id="cardNumber" maxlength="16" placeholder="Enter card number">
+      </div>
+
+      <div>
+        <label>CVV / CVC (3 digits)</label>
+        <input id="cvv" maxlength="3" placeholder="CVV">
+      </div>
+
+      <div>
+        <label>Expiry Month (MM)</label>
+        <input id="expMonth" maxlength="2" placeholder="MM">
+      </div>
+
+      <div>
+        <label>Expiry Year (YYYY)</label>
+        <input id="expYear" maxlength="4" placeholder="YYYY">
+      </div>
+
+      <div style="grid-column:1/-1;">
+        <label>Card Holder Name (min 10 chars)</label>
+        <input id="cardHolder" placeholder="Enter card holder name">
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="makePayment()">Make Payment</button>
+      <button class="gray" onclick="showSection('paymentSec')">Cancel</button>
+    </div>
+
+    <p id="cardMsg"></p>
+  </div>
+
+  <!-- PAYMENT SUCCESS + DOWNLOAD RECEIPT -->
+  <div class="card" id="receiptSec" style="display:none;">
+    <div class="blueTitle">Payment Done Successfully..</div>
+
+    <h2>Total amount paid: ₹ <span id="paidTotal"></span></h2>
+
+    <div style="overflow:auto; margin-top:10px;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Transaction Number</th>
+            <th>Receipt Number</th>
+            <th>Transaction Date</th>
+            <th>Transaction Type</th>
+            <th>Payment Type</th>
+            <th>Payment Gateway</th>
+            <th>Section</th>
+            <th>Consumer Number</th>
+            <th>Paid Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="tno"></td>
+            <td id="rno"></td>
+            <td id="tdate"></td>
+            <td>DC</td>
+            <td>Registered User</td>
+            <td>EBill Gateway</td>
+            <td>ABC</td>
+            <td id="rcConsumer"></td>
+            <td>₹ <span id="rcPaid"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="btns" style="justify-content:center;">
+      <button class="gray" onclick="showSection('homeSec')">Back to Home</button>
+      <button class="primary" onclick="downloadReceipt()">Download</button>
+    </div>
+  </div>
+
+  <!-- REGISTER COMPLAINT -->
+    <div class="card" id="complaintSec" style="display:none;">
+    <div class="blueTitle">File New Complaint</div>
+
+    <div class="grid">
+        <div>
+        <label>Complaint/Service Type</label>
+        <select id="cmpServiceType" onchange="updateCategories()">
+            <option value="">Select</option>
+            <option value="Billing Related">Billing Related</option>
+            <option value="Voltage Related">Voltage Related</option>
+            <option value="Frequent Disruption">Frequent Disruption</option>
+            <option value="Street Light Related">Street Light Related</option>
+            <option value="Pole Related">Pole Related</option>
+        </select>
+        </div>
+
+        <div>
+        <label>Landmark</label>
+        <input id="cmpLandmark" placeholder="Landmark">
+        </div>
+
+        <div>
+        <label>Category</label>
+        <select id="cmpCategory">
+            <option value="">Select category</option>
+        </select>
+        </div>
+
+        <div>
+        <label>Consumer Number (13 digits)</label>
+        <input id="cmpConsumerNo" maxlength="13" placeholder="Consumer Number">
+        </div>
+
+        <div>
+        <label>Contact Person</label>
+        <input id="cmpContactPerson" placeholder="Contact Person">
+        </div>
+
+        <div>
+        <label>Mobile Number (10 digits)</label>
+        <input id="cmpMobile" maxlength="10" placeholder="Mobile Number">
+        </div>
+
+        <div style="grid-column:1/-1;">
+        <label>Problem Description</label>
+        <textarea id="cmpProblem" placeholder="Enter problem description..."></textarea>
+        </div>
+
+        <div style="grid-column:1/-1;">
+        <label>Address</label>
+        <textarea id="cmpAddress" placeholder="Enter address..."></textarea>
+        </div>
+    </div>
+
+    <div class="btns" style="justify-content:center;">
+        <button class="gray" onclick="resetComplaintForm()">Cancel</button>
+        <button class="primary" onclick="submitComplaint()">Submit Complaint</button>
+    </div>
+
+    <p id="cmpSubmitMsg"></p>
+    </div>
+
+    <!-- COMPLAINT STATUS -->
+<div class="card" id="statusSec" style="display:none;">
+  <div class="blueTitle">Check Your Complaint Here</div>
+
+  <div style="max-width:450px; margin:auto;">
+    <label>Complaint Number</label>
+    <input id="cmpStatusInput" placeholder="Enter Complaint ID (ex: CMP1234)">
+
+    <div class="btns" style="justify-content:center;">
+      <button class="gray" onclick="resetStatus()">Reset</button>
+      <button class="primary" onclick="getComplaintStatus()">Get Complaint Status</button>
+    </div>
+
+    <p id="statusMsg"></p>
+  </div>
+</div>
+
+
+
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
